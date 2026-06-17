@@ -1,0 +1,133 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.stage {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Keeps the original 16:9 artwork perfectly intact on any screen size,
+   scaling it down/up without ever cropping or distorting it */
+.frame {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  height: min(100vh, 56.25vw);
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hotspot {
+  position: absolute;
+  display: block;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.hotspot:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+/* ---- Scrapbook entrance / exit ---- */
+
+@keyframes scrapbookIn {
+  0%   { opacity: 0; transform: translateY(48px) rotate(-5deg) scale(0.9); }
+  55%  { opacity: 1; transform: translateY(-8px) rotate(1.5deg) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+@keyframes scrapbookOut {
+  0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translateY(-36px) rotate(4deg) scale(0.93); }
+}
+
+.frame {
+  animation: scrapbookIn 0.75s cubic-bezier(.22, 1.2, .36, 1) both;
+}
+
+.frame.leaving {
+  animation: scrapbookOut 0.4s ease-in forwards;
+  pointer-events: none;
+}
+
+/* ---- Pulsing tap cue ---- */
+
+.pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 46%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pulse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 205, 110, 0.85);
+  animation: pulseRing 2.4s ease-out infinite;
+}
+
+.hotspot:hover .pulse::before {
+  animation-duration: 1.2s;
+}
+
+@keyframes pulseRing {
+  0%   { opacity: 0.9; transform: scale(0.8); }
+  70%  { opacity: 0; transform: scale(1.4); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+/* ---- Tap ripple feedback ---- */
+
+.ripple {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  animation: rippleAnim 0.5s ease-out forwards;
+}
+
+@keyframes rippleAnim {
+  0%   { opacity: 0.85; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame, .frame.leaving { animation: none; }
+  .pulse::before { animation: none; opacity: 0.6; }
+  .ripple { animation: none; opacity: 0; }
+}
+
+/* ---- Mobile viewport height fix ---- */
+
+@supports (height: 100dvh) {
+  .stage { height: 100dvh; }
+}
